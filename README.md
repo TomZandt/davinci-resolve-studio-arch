@@ -1,14 +1,14 @@
 # DaVinci Resolve **Studio** on Arch Linux
 
-*(repo: `davinci-resolve-arch`. For the paid **Studio** edition only, not the free version.)*
+*(For the paid **Studio** edition only, not the free version.)*
 
 One command to install **DaVinci Resolve Studio** on Arch-based Linux (built and tested on [Omarchy](https://omarchy.org)): it sets up the [`davinci-resolve-studio`](https://aur.archlinux.org/packages/davinci-resolve-studio) AUR package with the download automated.
 
 > **Who this is for: DaVinci Resolve Studio users only.** Blackmagic's Studio download page has a **Download Only** button that needs no registration details, and that's what makes the automatic download possible. The free edition has no such button (only **Register & Download**), so it can't be automated and isn't covered. If you have a Studio licence (key, dongle or Blackmagic Cloud), this works for you.
 
 ```bash
-git clone https://github.com/TomZandt/davinci-resolve-arch
-cd davinci-resolve-arch
+git clone https://github.com/TomZandt/davinci-resolve-studio-arch
+cd davinci-resolve-studio-arch
 ./install.sh --dry-run   # see what it will do
 ./install.sh
 ```
