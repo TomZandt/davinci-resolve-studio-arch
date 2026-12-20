@@ -2,6 +2,8 @@
 
 One command to install **DaVinci Resolve Studio** on Arch-based Linux (built and tested on [Omarchy](https://omarchy.org)).
 
+> **Who this is for: Studio users.** Blackmagic's Studio download page has a **Download Only** button that needs no registration details, and that's what makes the automatic download possible. The free edition has no such button (only **Register & Download**), so it can't be automated and isn't covered. If you have a Studio licence (key, dongle or Blackmagic Cloud), this works for you.
+
 ```bash
 git clone https://github.com/TomZandt/davinci-resolve-arch
 cd davinci-resolve-arch
@@ -32,7 +34,7 @@ After install, `yay -Syu` / `omarchy update aur pkgs` update Resolve with no man
 
 ## Things to know
 
-- **Studio only.** The free edition's download requires the registration form, so it isn't automated (the agent says so and tells you to download by hand). You still need a Studio licence (key, dongle or Blackmagic Cloud) to run Resolve Studio.
+- **Studio only, by design.** Blackmagic offers "Download Only" for Studio but not for the free edition, whose download requires the registration form. So the free edition isn't automated: the agent says so and tells you to download by hand. You still need a Studio licence (key, dongle or Blackmagic Cloud) to run Resolve Studio.
 - **Unofficial.** Not affiliated with or endorsed by Blackmagic Design. DaVinci Resolve is their trademark and software. This repo contains none of it.
 - **Blackmagic's terms.** The agent sends the same no-details request their Download Only button sends. I couldn't find their website terms of use and can't promise that scripting it is within them, so use your own judgement. The AUR package maintainer has deliberately kept downloads manual; this repo respects that by living entirely in your own makepkg config.
 - **It can break.** It depends on Blackmagic's download API, which they can change. If it does, the agent fails with a clear message and you download by hand into `~/Downloads`, exactly as before.
