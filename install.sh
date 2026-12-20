@@ -31,6 +31,15 @@ if command -v yay >/dev/null; then helper=yay
 elif command -v paru >/dev/null; then helper=paru
 else echo "Install an AUR helper first (yay or paru)." >&2; exit 1; fi
 
+# The download agent runs before makepkg has installed any dependencies, so
+# these must already be on the system (plain Arch installs often lack python).
+missing=()
+for tool in curl python3 makepkg; do command -v "$tool" >/dev/null || missing+=("$tool"); done
+if ((${#missing[@]})); then
+  echo "Missing: ${missing[*]}. Install them first: sudo pacman -S --needed base-devel curl python" >&2
+  exit 1
+fi
+
 # Another Resolve already installed? Don't fight it.
 for pkg in davinci-resolve davinci-resolve-beta davinci-resolve-studio-beta davinci-resolve-studio-aacfix; do
   if pacman -Qq "$pkg" &>/dev/null; then
@@ -52,8 +61,11 @@ fi
 say "2/4  OpenCL driver"
 gpus=$(lspci 2>/dev/null | grep -iE 'vga|3d|display' || true)
 if grep -qi nvidia <<<"$gpus"; then
-  pacman -Qq opencl-nvidia &>/dev/null && echo "opencl-nvidia already installed" \
-    || run sudo pacman -S --needed opencl-nvidia
+  if pacman -Qq opencl-nvidia &>/dev/null; then
+    echo "opencl-nvidia already installed"
+  else
+    run sudo pacman -S --needed opencl-nvidia
+  fi
 elif grep -qi 'amd\|ati' <<<"$gpus"; then
   echo "AMD GPU: install an OpenCL runtime yourself (e.g. rocm-opencl-runtime) if pacman asks for 'opencl-driver'."
 else

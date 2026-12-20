@@ -40,6 +40,10 @@ This repo fixes that without touching the package.
 
 After install, `yay -Syu` / `omarchy update aur pkgs` update Resolve with no manual download.
 
+## Requirements
+
+An Arch-based system with `pacman`, an AUR helper (`yay` or `paru`), `base-devel`, `curl` and `python3`. The installer checks for these and says what's missing. Nothing in it is specific to Omarchy: the download agent only needs `curl` and `python3`, and the rest is plain pacman, makepkg and sudo. It has only been tested on Omarchy so far; plain Arch, EndeavourOS and CachyOS should work the same way, but I haven't tried them. On Manjaro, AUR packages are riskier because its repos lag Arch's, so check the package's `depends` first.
+
 ## Things to know
 
 - **Studio only, by design.** Blackmagic offers "Download Only" for Studio but not for the free edition, whose download requires the registration form. So the free edition isn't automated: the agent says so and tells you to download by hand. You still need a Studio licence (key, dongle or Blackmagic Cloud) to run Resolve Studio.
@@ -47,7 +51,7 @@ After install, `yay -Syu` / `omarchy update aur pkgs` update Resolve with no man
 - **Blackmagic's terms.** The agent sends the same no-details request their Download Only button sends. I couldn't find their website terms of use and can't promise that scripting it is within them, so use your own judgement. The AUR package maintainer has deliberately kept downloads manual; this repo respects that by living entirely in your own makepkg config.
 - **It can break.** It depends on Blackmagic's download API, which they can change. If it does, the agent fails with a clear message and you download by hand into `~/Downloads`, exactly as before.
 - **AAC audio** (phones, many cameras) doesn't decode in Resolve on Linux. The separate `davinci-resolve-studio-aacfix` AUR package addresses that; it conflicts with the standard one, so `install.sh` stops if it finds it.
-- **Tested:** Omarchy (Arch), NVIDIA RTX 3070 Ti. Updated Resolve Studio 21.2 → 21.2.2 through `omarchy update aur pkgs` and it launches. The live download lookup was tested separately, and a clean first install with no zip on disk has not been run yet. Reports for AMD and other distros welcome.
+- **Tested:** Omarchy (Arch), NVIDIA RTX 3070 Ti. Updated Resolve Studio 21.2 → 21.2.2 through `omarchy update aur pkgs` and it launches. The live download lookup was tested separately, and a clean first install with no zip on disk has not been run yet. Reports for AMD, plain Arch and other Arch-based distros welcome.
 
 ## Uninstall
 
