@@ -42,7 +42,7 @@ After install, `yay -Syu` / `omarchy update aur pkgs` update Resolve with no man
 
 ## Requirements
 
-An Arch-based system with `pacman`, an AUR helper (`yay` or `paru`), `base-devel`, `curl` and `python3`. The installer checks for these and says what's missing. Nothing in it is specific to Omarchy: the download agent only needs `curl` and `python3`, and the rest is plain pacman, makepkg and sudo. It has only been tested on Omarchy so far. Arch, CachyOS, EndeavourOS and Garuda should work the same way (they're all Arch with `pacman`, and CachyOS and EndeavourOS ship an AUR helper by default), but I haven't tried them yet. If you do, an issue saying what worked or didn't is very welcome. On Manjaro, AUR packages are riskier because its repos lag Arch's, so check the package's `depends` first.
+An Arch-based system with `pacman`, an AUR helper (`yay` or `paru`), `base-devel` (for `makepkg`), `curl` and `python3`. The installer checks for `makepkg`, `curl`, `python3` and the helper, and says what's missing. Nothing in it is specific to Omarchy: the download agent only needs `curl` and `python3`, and the rest is plain pacman, makepkg and sudo. It has only been tested on Omarchy so far. Arch, CachyOS, EndeavourOS and Garuda should work the same way (they're all Arch with `pacman`, and CachyOS and EndeavourOS ship an AUR helper by default), but I haven't tried them yet. If you do, an issue saying what worked or didn't is very welcome. On Manjaro, AUR packages are riskier because its repos lag Arch's, so check the package's `depends` first.
 
 ## Things to know
 

@@ -55,10 +55,11 @@ if [[ -f $conf ]] && grep -q 'blackmagic-dlagent' "$conf"; then
   echo "makepkg config already set up: $conf"
 else
   run mkdir -p "$(dirname "$conf")"
-  if ((DRY)); then echo "[dry-run] append config/makepkg.conf to $conf"; else cat "$here/config/makepkg.conf" >>"$conf"; fi
+  if ((DRY)); then echo "[dry-run] append config/makepkg.conf to $conf"; else { echo; cat "$here/config/makepkg.conf"; } >>"$conf"; fi
 fi
 
 say "2/4  OpenCL driver"
+command -v lspci >/dev/null || echo "lspci not found (install pciutils): skipping GPU detection."
 gpus=$(lspci 2>/dev/null | grep -iE 'vga|3d|display' || true)
 if grep -qi nvidia <<<"$gpus"; then
   if pacman -Qq opencl-nvidia &>/dev/null; then
@@ -66,7 +67,7 @@ if grep -qi nvidia <<<"$gpus"; then
   else
     run sudo pacman -S --needed opencl-nvidia
   fi
-elif grep -qi 'amd\|ati' <<<"$gpus"; then
+elif grep -qiE '\bamd\b|\bati\b|advanced micro' <<<"$gpus"; then
   echo "AMD GPU: install an OpenCL runtime yourself (e.g. rocm-opencl-runtime) if pacman asks for 'opencl-driver'."
 else
   echo "No NVIDIA/AMD GPU detected. Resolve needs a supported GPU; pacman may ask you to pick an 'opencl-driver'."
@@ -80,8 +81,8 @@ ca=/etc/pki/tls/certs/ca-bundle.crt
 if [[ -e $ca ]]; then echo "CA bundle path present: $ca"
 else run sudo mkdir -p "$(dirname "$ca")"; run sudo ln -s /etc/ssl/certs/ca-certificates.crt "$ca"; fi
 lic=/opt/resolve/.license
-if [[ -d $lic && $(stat -c %U "$lic") == "$USER" ]] ; then echo "$lic already owned by $USER"
-elif ((DRY)) || [[ -d $lic ]]; then run sudo chown "$USER:$(id -gn)" "$lic"
+if [[ -d $lic && $(stat -c %U "$lic") == "$(id -un)" ]] ; then echo "$lic already owned by $(id -un)"
+elif ((DRY)) || [[ -d $lic ]]; then run sudo chown "$(id -un):$(id -gn)" "$lic"
 else echo "$lic not found (is Resolve installed?)" >&2; fi
 
 say "Done. Start DaVinci Resolve from your app launcher and enter your Studio licence."
