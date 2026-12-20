@@ -2,7 +2,7 @@
 
 *(For the paid **Studio** edition only, not the free version.)*
 
-One command to install **DaVinci Resolve Studio** on Arch-based Linux (built and tested on [Omarchy](https://omarchy.org)): it sets up the [`davinci-resolve-studio`](https://aur.archlinux.org/packages/davinci-resolve-studio) AUR package with the download automated.
+One command to install **DaVinci Resolve Studio** on Arch-based Linux: Arch, CachyOS, EndeavourOS, Garuda and [Omarchy](https://omarchy.org) (built and tested on Omarchy): it sets up the [`davinci-resolve-studio`](https://aur.archlinux.org/packages/davinci-resolve-studio) AUR package with the download automated.
 
 > **Who this is for: DaVinci Resolve Studio users only.** Blackmagic's Studio download page has a **Download Only** button that needs no registration details, and that's what makes the automatic download possible. The free edition has no such button (only **Register & Download**), so it can't be automated and isn't covered. If you have a Studio licence (key, dongle or Blackmagic Cloud), this works for you.
 
@@ -42,7 +42,7 @@ After install, `yay -Syu` / `omarchy update aur pkgs` update Resolve with no man
 
 ## Requirements
 
-An Arch-based system with `pacman`, an AUR helper (`yay` or `paru`), `base-devel`, `curl` and `python3`. The installer checks for these and says what's missing. Nothing in it is specific to Omarchy: the download agent only needs `curl` and `python3`, and the rest is plain pacman, makepkg and sudo. It has only been tested on Omarchy so far; plain Arch, EndeavourOS and CachyOS should work the same way, but I haven't tried them. On Manjaro, AUR packages are riskier because its repos lag Arch's, so check the package's `depends` first.
+An Arch-based system with `pacman`, an AUR helper (`yay` or `paru`), `base-devel`, `curl` and `python3`. The installer checks for these and says what's missing. Nothing in it is specific to Omarchy: the download agent only needs `curl` and `python3`, and the rest is plain pacman, makepkg and sudo. It has only been tested on Omarchy so far. Arch, CachyOS, EndeavourOS and Garuda should work the same way (they're all Arch with `pacman`, and CachyOS and EndeavourOS ship an AUR helper by default), but I haven't tried them yet. If you do, an issue saying what worked or didn't is very welcome. On Manjaro, AUR packages are riskier because its repos lag Arch's, so check the package's `depends` first.
 
 ## Things to know
 
