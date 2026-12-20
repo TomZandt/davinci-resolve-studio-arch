@@ -1,6 +1,6 @@
 # davinci-resolve-arch
 
-One command to install **DaVinci Resolve Studio** on Arch-based Linux (built and tested on [Omarchy](https://omarchy.org)).
+One command to install **DaVinci Resolve Studio** on Arch-based Linux (built and tested on [Omarchy](https://omarchy.org)): it sets up the [`davinci-resolve-studio`](https://aur.archlinux.org/packages/davinci-resolve-studio) AUR package with the download automated.
 
 > **Who this is for: Studio users.** Blackmagic's Studio download page has a **Download Only** button that needs no registration details, and that's what makes the automatic download possible. The free edition has no such button (only **Register & Download**), so it can't be automated and isn't covered. If you have a Studio licence (key, dongle or Blackmagic Cloud), this works for you.
 
@@ -10,6 +10,12 @@ cd davinci-resolve-arch
 ./install.sh --dry-run   # see what it will do
 ./install.sh
 ```
+
+## How this relates to the AUR package
+
+This repo does **not** contain or build DaVinci Resolve. It sits on top of the [`davinci-resolve-studio`](https://aur.archlinux.org/packages/davinci-resolve-studio) AUR package, maintained by Muflone and contributors, which does the actual packaging. I'm not affiliated with that package, and the maintainer deliberately keeps the download manual. The only things added here are the download step and two licence fixes, all in your own makepkg config.
+
+**Problems with the package itself (build errors, Resolve not starting) belong on its AUR page. Problems with the automatic download or the install script belong here.**
 
 ## Why this exists
 
@@ -39,7 +45,7 @@ After install, `yay -Syu` / `omarchy update aur pkgs` update Resolve with no man
 - **Blackmagic's terms.** The agent sends the same no-details request their Download Only button sends. I couldn't find their website terms of use and can't promise that scripting it is within them, so use your own judgement. The AUR package maintainer has deliberately kept downloads manual; this repo respects that by living entirely in your own makepkg config.
 - **It can break.** It depends on Blackmagic's download API, which they can change. If it does, the agent fails with a clear message and you download by hand into `~/Downloads`, exactly as before.
 - **AAC audio** (phones, many cameras) doesn't decode in Resolve on Linux. The separate `davinci-resolve-studio-aacfix` AUR package addresses that; it conflicts with the standard one, so `install.sh` stops if it finds it.
-- **Tested:** Omarchy (Arch), NVIDIA RTX 3070 Ti, Resolve Studio 21.2.2. Reports for AMD and other distros welcome.
+- **Tested:** Omarchy (Arch), NVIDIA RTX 3070 Ti. Updated Resolve Studio 21.2 → 21.2.2 through `omarchy update aur pkgs` and it launches. The live download lookup was tested separately, and a clean first install with no zip on disk has not been run yet. Reports for AMD and other distros welcome.
 
 ## Uninstall
 
