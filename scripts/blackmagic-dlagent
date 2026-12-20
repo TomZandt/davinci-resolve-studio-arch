@@ -2,16 +2,21 @@
 # makepkg download agent for file:// sources.
 #
 # The davinci-resolve-studio AUR package expects you to download the zip by
-# hand. This agent does what Blackmagic's "Download Only" button does: it asks
-# their site for a fresh signed link and downloads it. No registration details
-# are sent. Anything that is not a DaVinci Resolve Studio zip is downloaded
-# exactly like makepkg's stock file:: agent would.
+# hand. This agent does what Blackmagic's "Download Only" button on its Studio
+# download page does: it asks their site for a fresh signed link and downloads
+# it. To be explicit about what is sent: no name, email or other registration
+# details, but the same request body the button sends, which includes
+# "policy": true (the button's acceptance of Blackmagic's policy), and
+# browser-style User-Agent, Origin and Referer headers, which the API expects.
+# Anything that is not a DaVinci Resolve Studio zip is downloaded exactly like
+# makepkg's stock file:: agent would.
 #
 # Usage (by makepkg): blackmagic-dlagent <url> <output>
 # Env:  BMD_DRY_RUN=1  resolve the link, print it (without its signature), stop.
 set -euo pipefail
 
-url=$1 out=$2
+url=${1:?usage: blackmagic-dlagent <url> <output>}
+out=${2:?usage: blackmagic-dlagent <url> <output>}
 name=${url#file://}; name=${name##*/}
 
 fallback() { exec /usr/bin/curl -qgC - -o "$out" "$url"; }
@@ -23,7 +28,8 @@ studio=${BASH_REMATCH[1]} ver=${BASH_REMATCH[2]}
 #    this so the lookup below is always exercised.
 if [[ ${BMD_DRY_RUN:-} != 1 ]]; then
   for dir in "$HOME/Downloads" "$(dirname "$out")"; do
-    if [[ -f $dir/$name && ! $dir/$name -ef $out ]]; then
+    if [[ -f $dir/$name ]]; then
+      if [[ $dir/$name -ef $out ]]; then exit 0; fi # already exactly where it should be
       echo "  -> Using local $dir/$name" >&2
       cp -f "$dir/$name" "$out"; exit 0
     fi
@@ -38,32 +44,49 @@ if [[ -z $studio ]]; then
 fi
 product="DaVinci Resolve Studio" slug=davinci-resolve-studio
 
-B=https://www.blackmagicdesign.com
-UA='Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36'
-echo "  -> Asking Blackmagic for $product $ver (Linux, download only)..." >&2
+base_url=https://www.blackmagicdesign.com
+user_agent='Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36'
+echo "  -> Asking Blackmagic for $product $ver, the way its \"Download Only\" button does..." >&2
 
 # 3. Find the Linux downloadId for exactly this version.
-dlid=$(/usr/bin/curl -sf -A "$UA" "$B/api/support/us/downloads.json" |
-  /usr/bin/python3 -I -c '
+catalog=$(/usr/bin/curl -sf --max-time 30 -A "$user_agent" "$base_url/api/support/us/downloads.json") || {
+  echo "  !! Couldn't reach Blackmagic's download catalogue (network down, or the site changed)." >&2
+  echo "  !! Download the zip by hand into ~/Downloads and run the update again." >&2
+  exit 1
+}
+rc=0
+dlid=$(printf '%s' "$catalog" | /usr/bin/python3 -I -c '
 import json, sys
 slug, title = sys.argv[1], sys.argv[2]
-for d in json.load(sys.stdin)["downloads"]:
+try:
+    data = json.load(sys.stdin)
+    releases = data["downloads"]
+except (ValueError, KeyError, TypeError):
+    sys.exit(3)
+for d in releases:
     for e in d.get("urls", {}).get("Linux", []):
         if e.get("product") == slug and e.get("downloadTitle") == title:
             print(e["downloadId"]); sys.exit(0)
-sys.exit(1)' "$slug" "$product $ver") || {
-  echo "  !! Blackmagic lists no Linux download titled '$product $ver'." >&2
-  echo "  !! Download it by hand into ~/Downloads, or check the package version." >&2
-  exit 1
-}
+sys.exit(1)' "$slug" "$product $ver") || rc=$?
+case $rc in
+  0) ;;
+  3)
+    echo "  !! Blackmagic's download catalogue is not in the shape this agent expects (the site may have changed)." >&2
+    echo "  !! Download the zip by hand into ~/Downloads and run the update again." >&2
+    exit 1 ;;
+  *)
+    echo "  !! Blackmagic lists no Linux download titled '$product $ver'." >&2
+    echo "  !! Download it by hand into ~/Downloads, or check the package version." >&2
+    exit 1 ;;
+esac
 
 # 4. The same request the "Download Only" button makes.
 body=$(printf '{"platform":"Linux","policy":true,"product":{"name":"%s"},"country":"us","downloadOnly":true,"origin":"www.blackmagicdesign.com"}' "$product")
-signed=$(/usr/bin/curl -sf -X POST -A "$UA" \
+signed=$(/usr/bin/curl -sf --max-time 30 -X POST -A "$user_agent" \
   -H 'Content-Type: application/json;charset=UTF-8' \
-  -H 'Accept: application/json, text/plain, */*' -H "Origin: $B" \
-  -H "Referer: $B/support/download/$dlid/Linux" \
-  -d "$body" "$B/api/register/us/download/$dlid?_v=$(date +%s%3N)") || signed=
+  -H 'Accept: application/json, text/plain, */*' -H "Origin: $base_url" \
+  -H "Referer: $base_url/support/download/$dlid/Linux" \
+  -d "$body" "$base_url/api/register/us/download/$dlid?_v=$(date +%s%3N)") || signed=
 
 if [[ $signed != https://sw.blackmagicdesign.com/* ]]; then
   echo "  !! Blackmagic's download API did not return a link (it may have changed)." >&2
@@ -72,4 +95,4 @@ if [[ $signed != https://sw.blackmagicdesign.com/* ]]; then
 fi
 
 if [[ ${BMD_DRY_RUN:-} == 1 ]]; then echo "OK ${signed%%\?*}"; exit 0; fi
-exec /usr/bin/curl -qgfL -C - --retry 3 --retry-delay 3 -o "$out" "$signed"
+exec /usr/bin/curl -qgfL --proto '=https' --proto-redir '=https' -C - --retry 3 --retry-delay 3 -o "$out" "$signed"

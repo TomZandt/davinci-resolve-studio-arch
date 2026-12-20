@@ -8,8 +8,10 @@
 #   2. makes sure an OpenCL driver is present (NVIDIA: installs opencl-nvidia)
 #   3. builds and installs the davinci-resolve-studio AUR package
 #   4. applies the two fixes Resolve's licence check needs on Arch
-# Safe to re-run. Nothing is touched outside ~/.local/bin, ~/.config/pacman,
-# the package itself, and the two files named in step 4.
+# Safe to re-run. Nothing is touched outside ~/.local/bin, your makepkg config
+# (~/.config/pacman, or $XDG_CONFIG_HOME/pacman), the packages themselves, and
+# the two licence paths in step 4. It uses sudo for pacman (opencl-nvidia),
+# mkdir/ln for the CA path, and chown on /opt/resolve/.license.
 set -euo pipefail
 
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
@@ -51,7 +53,7 @@ done
 say "1/4  Download agent"
 run install -Dm755 "$here/scripts/blackmagic-dlagent" "$HOME/.local/bin/blackmagic-dlagent"
 conf=${XDG_CONFIG_HOME:-$HOME/.config}/pacman/makepkg.conf
-if [[ -f $conf ]] && grep -q 'blackmagic-dlagent' "$conf"; then
+if [[ -f $conf ]] && grep -Eq '^# davinci-resolve(-studio)?-arch:' "$conf"; then
   echo "makepkg config already set up: $conf"
 else
   run mkdir -p "$(dirname "$conf")"
@@ -78,11 +80,12 @@ run "$helper" -S --needed davinci-resolve-studio
 
 say "4/4  Licence fixes"
 ca=/etc/pki/tls/certs/ca-bundle.crt
-if [[ -e $ca ]]; then echo "CA bundle path present: $ca"
+if [[ -e $ca || -L $ca ]]; then echo "CA bundle path present: $ca"
 else run sudo mkdir -p "$(dirname "$ca")"; run sudo ln -s /etc/ssl/certs/ca-certificates.crt "$ca"; fi
 lic=/opt/resolve/.license
 if [[ -d $lic && $(stat -c %U "$lic") == "$(id -un)" ]] ; then echo "$lic already owned by $(id -un)"
-elif ((DRY)) || [[ -d $lic ]]; then run sudo chown "$(id -un):$(id -gn)" "$lic"
+elif [[ -d $lic ]]; then run sudo chown "$(id -un):$(id -gn)" "$lic"
+elif ((DRY)); then echo "[dry-run] $lic does not exist yet; after the install, chown it to $(id -un)"
 else echo "$lic not found (is Resolve installed?)" >&2; fi
 
 say "Done. Start DaVinci Resolve from your app launcher and enter your Studio licence."
